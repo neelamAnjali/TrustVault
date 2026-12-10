@@ -1,0 +1,53 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>TrustVault - Shared With Me</title>
+</head>
+<body>
+
+    <h1>Documents Shared With Me</h1>
+
+    {% if shares %}
+        <table border="1" cellpadding="8">
+            <tr>
+                <th>Document</th>
+                <th>Owner</th>
+                <th>Permission</th>
+                <th>Preview</th>
+                <th>Download</th>
+            </tr>
+
+            {% for share in shares %}
+                <tr>
+                    <td>{{ share.document.title }}</td>
+                    <td>{{ share.document.owner.username }}</td>
+                    <td>{{ share.get_permission_display }}</td>
+
+                    <td>
+                        <a href="{% url 'preview_document' share.document.id %}">
+                            Preview
+                        </a>
+                    </td>
+
+                    <td>
+                        {% if share.permission == 'DOWNLOAD' %}
+                            <a href="{% url 'view_document' share.document.id %}">
+                                Download
+                            </a>
+                        {% else %}
+                            Not permitted
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+        </table>
+    {% else %}
+        <p>No active documents have been shared with you.</p>
+    {% endif %}
+
+    <p><a href="{% url 'home' %}">Back to Home</a></p>
+
+</body>
+</html>

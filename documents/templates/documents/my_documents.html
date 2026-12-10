@@ -1,0 +1,95 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TrustVault - My Documents</title>
+</head>
+<body>
+
+    <h1>My Documents</h1>
+
+    {% if messages %}
+        {% for message in messages %}
+            <p>{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+
+    <p>
+        <a href="{% url 'upload_document' %}">
+            Upload New Document
+        </a>
+    </p>
+
+    {% if documents %}
+        <ul>
+            {% for document in documents %}
+                <li>
+                    <strong>{{ document.title }}</strong>
+                    <br>
+
+                    Uploaded: {{ document.uploaded_at }}
+                    <br><br>
+
+                    <a href="{% url 'preview_document' document.id %}">
+                        Preview Document
+                    </a>
+                    |
+                    <a href="{% url 'view_document' document.id %}">
+                        Download Document
+                    </a>
+                    |
+                    <a href="{% url 'share_document' document.id %}">
+                        Share Document
+                    </a>
+                    |
+                    <a href="{% url 'manage_shares' document.id %}">
+                        Manage Access
+                    </a>
+
+                    <br><br>
+
+                    <form method="POST"
+                          action="{% url 'delete_document' document.id %}"
+                          onsubmit="return confirm('Are you sure you want to permanently delete this document?');">
+
+                        {% csrf_token %}
+
+                        <button type="submit">
+                            Delete Document
+                        </button>
+
+                    </form>
+                </li>
+                <br>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>You haven't uploaded any documents yet.</p>
+    {% endif %}
+
+    <hr>
+
+    <h3>TrustVault Navigation</h3>
+
+    <p>
+        <a href="{% url 'shared_with_me' %}">
+            Documents Shared With Me
+        </a>
+    </p>
+
+    <p>
+        <a href="{% url 'audit_dashboard' %}">
+            Security Audit Dashboard
+        </a>
+    </p>
+
+    <p>
+        <a href="{% url 'home' %}">
+            Back to Home
+        </a>
+    </p>
+
+</body>
+</html>

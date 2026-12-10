@@ -1,0 +1,81 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TrustVault - Manage Sharing</title>
+</head>
+<body>
+
+    <h1>Manage Document Access</h1>
+
+    <h2>Document: {{ document.title }}</h2>
+
+    {% if messages %}
+        {% for message in messages %}
+            <p>{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+
+    <p>
+        <a href="{% url 'share_document' document.id %}">
+            Share With Another User
+        </a>
+    </p>
+
+    <h3>Sharing Records</h3>
+
+    {% if shares %}
+        <table border="1" cellpadding="8">
+            <tr>
+                <th>Username</th>
+                <th>Permission</th>
+                <th>Status</th>
+                <th>Shared At</th>
+                <th>Action</th>
+            </tr>
+
+            {% for share in shares %}
+                <tr>
+                    <td>{{ share.shared_with.username }}</td>
+                    <td>{{ share.get_permission_display }}</td>
+
+                    <td>
+                        {% if share.is_active %}
+                            Active
+                        {% else %}
+                            Revoked
+                        {% endif %}
+                    </td>
+
+                    <td>{{ share.shared_at }}</td>
+
+                    <td>
+                        {% if share.is_active %}
+                            <form method="POST"
+                                  action="{% url 'revoke_share' document.id share.id %}">
+                                {% csrf_token %}
+                                <button type="submit">
+                                    Revoke Access
+                                </button>
+                            </form>
+                        {% else %}
+                            Access Revoked
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+        </table>
+    {% else %}
+        <p>This document has not been shared with anyone.</p>
+    {% endif %}
+
+    <p>
+        <a href="{% url 'my_documents' %}">
+            Back to My Documents
+        </a>
+    </p>
+
+</body>
+</html>

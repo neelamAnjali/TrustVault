@@ -1,0 +1,74 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>TrustVault - Audit Dashboard</title>
+</head>
+<body>
+
+    <h1>TrustVault Security Audit Dashboard</h1>
+    <h2>Audit Integrity Status</h2>
+
+{% if integrity.valid %}
+    <p style="color: green;">
+        ✓ {{ integrity.message }}
+    </p>
+{% else %}
+    <p style="color: red;">
+        ✗ {{ integrity.message }}
+    </p>
+
+    <p>
+        Problematic record ID: {{ integrity.record_id }}
+    </p>
+{% endif %}
+
+    <h3>Recent Security Activities</h3>
+
+    {% if logs %}
+        <table border="1" cellpadding="8">
+            <tr>
+                <th>User</th>
+                <th>Document</th>
+                <th>Activity</th>
+                <th>Date</th>
+                <th>Event Hash</th>
+            </tr>
+
+            {% for log in logs %}
+                <tr>
+                    <td>
+                        {% if log.actor %}
+                            {{ log.actor.username }}
+                        {% else %}
+                            Deleted User
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if log.document %}
+                            {{ log.document.title }}
+                        {% else %}
+                            Deleted Document
+                        {% endif %}
+                    </td>
+
+                    <td>{{ log.action }}</td>
+                    <td>{{ log.created_at }}</td>
+                    <td>{{ log.event_hash|truncatechars:18 }}</td>
+                </tr>
+            {% endfor %}
+        </table>
+    {% else %}
+        <p>No audit records available.</p>
+    {% endif %}
+
+    <p>
+        <a href="{% url 'my_documents' %}">
+            Back to My Documents
+        </a>
+    </p>
+
+</body>
+</html>
